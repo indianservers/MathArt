@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><radialGradient id="wash"><stop stop-color="#40226e"/><stop offset="1" stop-color="#101126"/></radialGradient><linearGradient id="orbit"><stop stop-color="#65cbff"/><stop offset=".46" stop-color="#a875ff"/><stop offset="1" stop-color="#ffc39c"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#wash)"/>
+<g fill="none" stroke="url(#orbit)" transform="translate(915 317) rotate(-24)">
+<ellipse rx="192" ry="75"/><ellipse rx="211" ry="101" transform="rotate(31)"/><ellipse rx="196" ry="62" transform="rotate(78)"/><ellipse rx="154" ry="91" transform="rotate(126)"/><ellipse rx="175" ry="53" transform="rotate(162)"/>
+<ellipse rx="186" ry="28" opacity=".7"/><ellipse rx="186" ry="28" opacity=".6" transform="rotate(59)"/><ellipse rx="186" ry="28" opacity=".6" transform="rotate(118)"/>
+<circle r="189" opacity=".5"/><circle r="204" opacity=".24"/><circle r="11" fill="#edb7ff"/>
+</g>
+<g fill="#f5eaff"><circle cx="770" cy="348" r="5"/><circle cx="1022" cy="174" r="6"/><circle cx="1098" cy="368" r="4"/><circle cx="897" cy="470" r="4"/></g>
+<text x="76" y="253" fill="#fbf6ff" font-family="Segoe UI, sans-serif" font-size="82" font-weight="800" letter-spacing="-4">MATHVERSE</text>
+<text x="81" y="314" fill="#dfc7ff" font-family="Segoe UI, sans-serif" font-size="33" font-style="italic">The Hidden Beauty of Mathematics</text>
+<text x="81" y="398" fill="#d8d5f5" font-family="Segoe UI, sans-serif" font-size="25">Explore. Experiment. Create. Discover.</text>
+<text x="81" y="519" fill="#bfacd9" font-family="Segoe UI, sans-serif" font-size="19">Powered by Indian Servers &amp; AIMER Society</text>
+</svg>

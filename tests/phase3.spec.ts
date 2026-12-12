@@ -1,0 +1,86 @@
+import {expect,test} from '@playwright/test'
+import {readFile} from 'node:fs/promises'
+test('Formula Lab compiles templates and handles invalid input',async({page})=>{
+ await page.goto('/formula-lab')
+ const equation=page.getByRole('textbox',{name:'Equation 1',exact:true})
+ await expect(equation).toBeVisible({timeout:15000})
+ await expect(page.getByRole('img',{name:'Formula visualization'})).toBeVisible()
+ await expect(page.getByText('geometric elements')).toBeVisible({timeout:15000})
+ await expect(page.getByRole('combobox',{name:'Template'}).locator('option')).toHaveCount(35)
+ await equation.fill('x.constructor')
+ await expect(page.getByRole('alert')).toContainText('Unsupported character')
+ await equation.fill('a*cos(k*theta)')
+ await expect(page.getByRole('alert')).toHaveCount(0)
+ await page.getByRole('button',{name:'Save formula',exact:true}).click()
+ await expect(page.getByRole('status').filter({hasText:'Formula saved'})).toBeVisible()
+ await page.getByRole('button',{name:'Add to Art Studio',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Mathematical Art Studio'})).toBeVisible()
+})
+test('art keyframes, gallery and project reopening work offline',async({page,context})=>{
+ await page.goto('/animation-studio')
+ await expect(page.getByRole('heading',{name:'Animation Studio',exact:true})).toBeVisible({timeout:15000})
+ await page.getByRole('slider',{name:'Composition timeline'}).fill('0')
+ await page.getByRole('spinbutton',{name:'Keyframe value'}).fill('0')
+ await page.getByRole('button',{name:'Add keyframe'}).click()
+ await page.getByRole('slider',{name:'Composition timeline'}).fill('1')
+ await page.getByRole('spinbutton',{name:'Keyframe value'}).fill('80')
+ await page.getByRole('button',{name:'Add keyframe'}).click()
+ await expect(page.locator('.track-lane button')).toHaveCount(2)
+ await page.getByRole('textbox',{name:'Project name'}).fill('Rotation study')
+ await page.getByRole('button',{name:'Save artwork',exact:true}).click()
+ await expect(page.getByText('Artwork saved to the Gallery.')).toBeVisible()
+ await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),{timeout:20000}).toBe(true)
+ await context.setOffline(true)
+ await page.goto('/gallery')
+ await expect(page.getByRole('heading',{name:'Rotation study'})).toBeVisible()
+ await page.getByRole('link',{name:'Animate',exact:true}).click()
+ await expect(page.locator('.track-lane button')).toHaveCount(2)
+})
+test('3D exports contain real procedural topology and classroom mode is operable',async({page})=>{
+ await page.goto('/geometry-3d/platonic-solids')
+ await expect(page.getByRole('heading',{name:'Platonic Solids',exact:true})).toBeVisible({timeout:18000})
+ await expect(page.locator('.canvas-caption')).toContainText('V 12 · E 30 · F 20')
+ await page.getByRole('button',{name:'Export',exact:true}).click()
+ for(const type of ['GLB','GLTF','OBJ','STL']){
+  const [exported]=await Promise.all([page.waitForEvent('download',{timeout:12000}),page.getByRole('button',{name:type,exact:true}).click()])
+  const path=test.info().outputPath(exported.suggestedFilename())
+  await exported.saveAs(path)
+  const data=await readFile(path)
+  if(type==='GLB'){expect(data.readUInt32LE(0)).toBe(0x46546c67);expect(data.readUInt32LE(8)).toBe(data.length)}
+  if(type==='GLTF'){const doc=JSON.parse(data.toString());expect(doc.accessors[0].count).toBe(12)}
+  if(type==='OBJ')expect(data.toString().split('\n').filter(l=>l.startsWith('v '))).toHaveLength(12)
+  if(type==='STL')expect(data.readUInt32LE(80)).toBe(20)
+ }
+ await page.getByRole('button',{name:'Close',exact:true}).click()
+ await page.getByRole('button',{name:'Present',exact:true}).click()
+ await expect(page.getByRole('button',{name:'Exit presentation'})).toBeVisible()
+ await page.getByRole('textbox',{name:'Annotations'}).fill('Euler characteristic equals two.')
+ await expect(page.locator('.classroom-note')).toContainText('Euler characteristic')
+ await page.getByRole('button',{name:'Exit presentation'}).click()
+ await expect(page.locator('.sidebar')).toBeVisible()
+})
+test('release routes and both new studio workspaces fit desktop and phone widths',async({page})=>{
+ test.setTimeout(125000)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ for(const [width,height] of [[1440,900],[320,568],[430,932],[2560,1080]]){
+  await page.setViewportSize({width,height})
+  for(const route of ['/chaos/lorenz','/geometry-3d/mobius-strip','/formula-lab','/art-studio','/animation-studio','/challenges','/gallery']){
+   await page.goto(route)
+   await expect(page.locator('main h1')).toBeVisible({timeout:15000})
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth),route+' at '+width).toBeLessThanOrEqual(width)
+   if(route==='/formula-lab')await expect(page.getByText('geometric elements')).toBeVisible({timeout:15000})
+   if(route==='/geometry-3d/mobius-strip')await expect(page.locator('.canvas-caption')).toContainText('WebGL',{timeout:18000})
+   if(width===1440||width===430)await page.screenshot({path:test.info().outputPath(route.replaceAll('/','-').slice(1)+'-'+width+'.png')})
+  }
+ }
+})
+test('challenge catalogue contains 180 checks and offline backup opens',async({page})=>{
+ await page.goto('/challenges')
+ await expect(page.getByText('0 / 180 passed')).toBeVisible({timeout:12000})
+ await expect(page.getByRole('link',{name:'Open challenges'})).toHaveCount(91)
+ await page.goto('/settings')
+ await expect(page.getByRole('button',{name:'Download backup'})).toBeVisible()
+ const [exported]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download backup'}).click()])
+ expect(exported.suggestedFilename()).toBe('mathverse-backup.json')
+})
+

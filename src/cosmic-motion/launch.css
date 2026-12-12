@@ -1,0 +1,6 @@
+.cosmic-launch{display:flex;align-items:center;gap:13px;padding:12px 15px;border:1px solid #484e8d;background:linear-gradient(115deg,#121736,#1e1b4d 72%,#303069);color:#f1ecff;border-radius:13px;margin:0 0 13px;box-shadow:0 3px 10px #24144c23}
+.cosmic-launch>svg{margin-left:auto;color:#ccc4ff}.cosmic-launch:hover{border-color:#927cf0}.cosmic-launch strong,.cosmic-launch small{display:block}.cosmic-launch small{color:#cbc8ef;margin-top:4px;font-size:10px}
+.cosmic-launch-art{position:relative;flex:none;width:58px;height:39px;display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse,#fa983b80,#423d8850 45%,#151436 73%);border-radius:8px;color:#bfcfff;overflow:hidden}
+.cosmic-launch-art::after{content:"";position:absolute;inset:7px;border:1px solid #e1bbfc;border-radius:50%;box-shadow:0 0 9px #a595ff;animation:cosmic-preview 6s linear infinite;z-index:-1}
+@keyframes cosmic-preview{from{transform:rotate(0deg) scaleY(.45)}to{transform:rotate(360deg) scaleY(.45)}}
+@media(prefers-reduced-motion:reduce){.cosmic-launch-art::after{animation:none}}

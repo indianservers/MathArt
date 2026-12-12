@@ -1,0 +1,6 @@
+Planet, Moon, Sun and Saturn ring texture maps by Solar System Scope
+https://play.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The original 2K maps are bundled with shorter filenames. The Venus map depicts its atmosphere.
